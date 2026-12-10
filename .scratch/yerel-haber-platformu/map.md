@@ -28,6 +28,7 @@ Sakarya pilotu için **onaylanmış karar paketi** (konumlandırma, içerik oper
 - [Türkiye'de haber sitesi yazılımı pazarı](issues/02-haber-yazilimi-pazari.md): rakipler alan adı başına lisans satıyor, il ağı yönetimini öne çıkaran yerli satıcı bulunamadı; öneri "yönetilen yerel yayın platformu", kurulum ₺75–150 bin + aylık ₺7,5–15 bin (tahmin).
 - [Google Search / News / Discover'da yerel haber için güncel kurallar](issues/04-google-kurallari.md): AI serbest ama editör onayı ve şeffaflık şart, kazıyıp yeniden yazmak ihlal; News'e başvuru yok, otomatik; Favorites alan adı düzeyinde çalıştığı için İl Ağı yapısını etkiliyor; AI Mode organik tıklamayı düşürüyor, kazanç son dakika + Discover + doğrudan kitlede.
 - [Yasal çerçeve ve Basın İlan Kurumu resmî ilan şartları](issues/03-yasal-cerceve-bik.md): tek editör sorumlu müdür olabilir ve tüm yayının cezai sorumluluğunu taşır; künye, tarih, 2 yıl arşiv, 1 günde cevap/düzeltme zorunlu; BİK resmî ilanı Sakarya'da 8 SGK'lı kadro + günde 25 özgün haber + 10 bin tekil/gün ister → pilotta "yalnız resmî reklam" yolu, resmî ilan sonraki aşama.
+- [Sakarya ve çevre illerde rakip haber siteleri analizi](issues/01-rakip-analizi.md): pazarda tek dev (medyabar, ayda ~2,3 milyon ziyaret) ve birbirine benzeyen Daktilo/TE siteleri var; Google News'te halk54 önde; ilçe derinliği, servis aramaları (kesinti, eczane, göl seviyesi) ve meclis/siyaset takibi boş alan; kopya bülten ve yoğun reklam yaygın.
 
 ## Not yet specified
 
