@@ -26,6 +26,7 @@ Sakarya pilotu için **onaylanmış karar paketi** (konumlandırma, içerik oper
 <!-- kapanan her bilet için bir satır -->
 
 - [Türkiye'de haber sitesi yazılımı pazarı](issues/02-haber-yazilimi-pazari.md): rakipler alan adı başına lisans satıyor, il ağı yönetimini öne çıkaran yerli satıcı bulunamadı; öneri "yönetilen yerel yayın platformu", kurulum ₺75–150 bin + aylık ₺7,5–15 bin (tahmin).
+- [Google Search / News / Discover'da yerel haber için güncel kurallar](issues/04-google-kurallari.md): AI serbest ama editör onayı ve şeffaflık şart, kazıyıp yeniden yazmak ihlal; News'e başvuru yok, otomatik; Favorites alan adı düzeyinde çalıştığı için İl Ağı yapısını etkiliyor; AI Mode organik tıklamayı düşürüyor, kazanç son dakika + Discover + doğrudan kitlede.
 
 ## Not yet specified
 
