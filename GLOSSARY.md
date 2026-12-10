@@ -61,3 +61,11 @@ _Kaçınılacak:_ uydurma yazar adı, persona.
 ## İhbar
 Okurun yayına ilettiği, henüz doğrulanmamış bilgi. Doğrulanmadan habere dönüşmez.
 _Kaçınılacak:_ "okur haberi" (ihbar haber değildir).
+
+## İhbarcı
+İhbar gönderen okur. Kimliği yalnız editörde kalır, haberde adı geçmez. İhbarcı, Gönüllü Muhabir değildir.
+_Kaçınılacak:_ "okur muhabiri", "kaynak" (kaynak doğrulamada kullanılan teyit merciidir).
+
+## Gönüllü Muhabir
+Kendi ilçesi için Haber Taslağı yazan, ücret almayan, yayın yetkisi olmayan okur. Yazdığı her taslak Editör Onayı'ndan geçer; imzada adı, ilçesi ve onaylayan editör yazar.
+_Kaçınılacak:_ "okur muhabiri" (İhbarcı ile karışır), "yurttaş gazeteci" (yasal statü izlenimi verir).
