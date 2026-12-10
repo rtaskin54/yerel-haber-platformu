@@ -42,3 +42,22 @@ _Kaçınılacak:_ "köşe yazısı", "analiz".
 ## Yönetilen Yerel Yayın Platformu
 Platformun Kiracı'ya satıldığı kategori adı: yazılım + işletim + otomasyon birlikte, "haber yazılımı"ndan ayrı.
 _Kaçınılacak:_ "haber scripti", "haber yazılımı".
+
+## Haber Taslağı
+Bir kaynaktan (resmî bülten, meclis kararı, ihbar) yapay zekânın ya da bir insanın hazırladığı, henüz yayımlanmamış haber metni. Editör Onayı almadan okura görünmez.
+_Kaçınılacak:_ "otomatik haber" (otomatik yayımlanan yalnızca Servis İçeriği'dir).
+
+## Editör Onayı
+Sorumlu müdürün (ya da yedeğinin) bir Haber Taslağı'nı okuyup yayına çıkarması. Servis İçeriği dışındaki her içerik için zorunludur.
+
+## Yayın İlkeleri
+Yayının okura açık yazılı kuralları: kaynak gösterme, tarafsızlık ölçütleri, yorum hakkı, düzeltme usulü, yapay zekâ kullanımının açıklanması.
+_Kaçınılacak:_ "editoryal politika" (iç belge izlenimi verir; Yayın İlkeleri okura açıktır).
+
+## Haber Merkezi
+Belirli bir muhabirin imzasını taşımayan, kaynaktan türetilen haberlerin imzası. İmzada kaynak ve onaylayan editör de yazar.
+_Kaçınılacak:_ uydurma yazar adı, persona.
+
+## İhbar
+Okurun yayına ilettiği, henüz doğrulanmamış bilgi. Doğrulanmadan habere dönüşmez.
+_Kaçınılacak:_ "okur haberi" (ihbar haber değildir).
