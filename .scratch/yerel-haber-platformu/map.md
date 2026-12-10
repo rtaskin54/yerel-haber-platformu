@@ -1,0 +1,39 @@
+# Harita: Yerel Haber Platformu (Sakarya pilotu)
+
+Labels: wayfinder:map
+
+## Destination
+
+Sakarya pilotu için **onaylanmış karar paketi** (konumlandırma, içerik operasyonu, trafik stratejisi, gelir modeli, MVP kapsamı, teknik mimari, marka) + **müşteri sunum dosyası** + **tıklanabilir demo**. Bu noktada yapım işi "kodlamaya başla" diye devredilebilir ve müşteri ikna edilmeye hazırdır.
+
+## Notes
+
+- Alan: Türkiye'de yerel dijital haber yayıncılığı. Dil: Türkçe. Terimler için `GLOSSARY.md` (Platform, Kiracı, Yayın, İl Ağı, Pilot).
+- Her oturum grilling biletlerinde `grilling` + `domain-modeling` skill'lerini çağırır; terimler netleştikçe `GLOSSARY.md` güncellenir.
+- **İstisna (yürütme izni):** Demo prototipi ve sunum dosyası haritanın içinde üretilir — varış noktasının parçasıdır.
+- Sabit kararlar (ilk grilling oturumu):
+  - Altyapı **geliştiriciye ait, çok kiracılı Platform**; müşteri ilk ve en büyük Kiracı, markası ileride İl Ağı'na büyüyebilir.
+  - "Siyasi" = **yerel siyaset haberine ağırlık**, tarafsız yayın çizgisi; parti sesi değil.
+  - Müşterinin amacı **etki ve prestij**.
+  - Müşterinin **içerik üretme gücü yok** → içerik modeli: **otomasyon + 1 editör**, ileride gönüllü muhabir ağı.
+  - Pilot: **yalnız Sakarya, 16 ilçe derinliği**; altyapı ilk günden çok il/ilçe destekli.
+  - Geliştiricinin geliri: **kurulum + aylık platform ücreti**.
+  - Marka **sıfırdan**. Teknik/bütçe kısıtı **yok** (hız ve SEO kritik).
+- Araştırma bulguları `research/<ad>` dallarında, `research/` klasöründe durur; dallar birleştirilmez.
+
+## Decisions so far
+
+<!-- kapanan her bilet için bir satır -->
+
+## Not yet specified
+
+- **Gönüllü muhabir / okur ihbar ağı**: WhatsApp üzerinden ihbar, doğrulama, teşvik — içerik operasyon modeli netleşince bilete döner.
+- **Başarı ölçütleri ve müşteriye verilecek hedefler**: 3/6/12 ayda trafik, Google News'e kabul, BİK eşiği gibi KPI'lar — trafik ve gelir kararlarından sonra keskinleşir.
+- **Geliştirici–müşteri sözleşmesi**: platform mülkiyeti, içerik/alan adı mülkiyeti, ayrılık durumu, SLA — gelir modeli ve sunum biletleri ilerledikçe.
+- **Sorumlu müdür ve editörün kim olacağı / işe alımı**: yasal çerçeve araştırması sonrası.
+- **İkinci ile genişleme sırası ve tetikleyicisi** (Kocaeli, Düzce, Bolu, Bilecik): pilot kapsamı ve mimari sonrası.
+
+## Out of scope
+
+- Sitenin fiilen yapılması / canlıya alınması — varış noktasından sonraki iş (demo hariç).
+- Platformun diğer illerdeki yerel gazetecilere pazarlanması ve satışı — ayrı bir efor.
