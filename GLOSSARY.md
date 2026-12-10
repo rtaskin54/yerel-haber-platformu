@@ -13,7 +13,11 @@ Bir kiracının okura görünen haber sitesi: tek marka, tek alan adı, bir veya
 _Kaçınılacak:_ "portal", "gazete".
 
 ## İl Ağı
-Aynı markanın birden fazla ile yayılmış hali ("X Haber Sakarya", "X Haber Kocaeli"); tek kiracının birden çok il kapsayan yayını.
+Aynı markanın birden fazla ile yayılmış hali ("Belde Sakarya", "Belde Kocaeli"); tek kiracının birden çok il kapsayan yayını. Her il ayrı ayrı favorilenebilir ve takip edilebilir.
+
+## Çatı Ad
+Markanın ile göre değişmeyen kısmı (ör. "Belde"). Yayının okura görünen adı Çatı Ad + il adıdır: "Belde Sakarya". Çatı Ad hiçbir ile, plaka koduna ya da partiye bağlı değildir.
+_Kaçınılacak:_ "site adı", "logo" (logo Çatı Ad'ın görsel hâlidir).
 
 ## Pilot
 Platformun ilk kiracıyla ilk ilde (Sakarya) canlıya alınması.
