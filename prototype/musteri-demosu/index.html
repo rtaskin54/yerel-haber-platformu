@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+  PROTOTİP — ATILACAK KOD. Bilet: "Müşteri demosu" (#14).
+  Soru: Müşteri demosu nasıl görünmeli ve davranmalı; farklılaşma ekrandan nasıl okunur?
+  Plan: Yayının okur yüzü için 3 yapısal varyant (?variant=A|B|C), tek dosya, kalıcı veri yok.
+    A  İlçe Önce      — ana sayfa 16 ilçe ızgarasıyla açılır.
+    B  Canlı Pano     — ana sayfa servis panosuyla açılır, haber akışı ikinci sırada.
+    C  Kayıt Defteri  — gazete manşeti gibi; dört Sütun alt alta, her biri vaadini söyler.
+  Haber detayı, Servis, Siyaset Kaydı ve Editör ekranı tüm varyantlarda ortaktır.
+  "Farkı göster" (F tuşu) her ekrana farklılaşma notlarını ekler: sunumda bu katmanın açık mı kapalı mı olacağı da sorulardan biri.
+  İçerik ÖRNEKTİR (uydurma). Gerçek demo, resmî kaynaklardan önceden hazırlanmış Sakarya verisiyle yapılacak.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belde Sakarya — demo prototipi</title>
+<style>
+  :root { --brand:#0f5b5c; --brand2:#e8f2f1; --ink:#1b1f23; --mute:#5f6b72; --line:#dde3e6; --red:#c0392b; --amber:#b7791f; --ok:#2f855a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#f6f8f9; padding-bottom:90px; }
+  a { color:inherit; text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+  .sample { background:#fff4d6; color:#6b4e00; font-size:12px; text-align:center; padding:4px; }
+  header.site { background:#fff; border-bottom:1px solid var(--line); }
+  .logo { font-weight:800; font-size:22px; letter-spacing:-.5px; } .logo b { color:var(--brand); }
+  .nav { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; }
+  .nav a.on { color:var(--brand); font-weight:700; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; padding:1px 6px; border-radius:3px; background:var(--brand2); color:var(--brand); }
+  .tag.siyaset { background:#ece8f6; color:#4b3a8c; } .tag.spor { background:#e6f0fb; color:#1f5fa3; } .tag.servis { background:#fff1dc; color:#8a5a00; }
+  .meta { color:var(--mute); font-size:12.5px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .grid { display:grid; gap:14px; }
+  h1,h2,h3 { line-height:1.25; margin:0 0 8px; }
+  .ad { border:1px dashed #b9c2c7; color:#8a959b; font-size:12px; display:flex; align-items:center; justify-content:center; border-radius:6px; background:repeating-linear-gradient(45deg,#fafbfb,#fafbfb 8px,#f2f4f5 8px,#f2f4f5 16px); }
+  .btn { display:inline-block; border:1px solid var(--brand); color:var(--brand); background:#fff; border-radius:6px; padding:6px 12px; font-size:13px; cursor:pointer; font-weight:600; }
+  .btn.solid { background:var(--brand); color:#fff; } .btn.red { border-color:var(--red); color:var(--red); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; background:#eef1f3; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; background:var(--ok); }
+  table { border-collapse:collapse; width:100%; font-size:14px; } td,th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
+  /* Fark notları */
+  .fark { display:none; background:#fff36b; color:#3d3500; border-left:4px solid #e0c400; font-size:12.5px; padding:6px 9px; margin:6px 0; border-radius:3px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .fark::before { content:"FARK · "; font-weight:800; }
+  body.farkon .fark { display:block; }
+  .tanitim { display:none; font-size:10px; font-weight:800; background:#7c3aed; color:#fff; border-radius:3px; padding:0 5px; margin-left:4px; vertical-align:middle; }
+  body.farkon .tanitim { display:inline-block; }
+  /* Varyant C serif */
+  body.vC { background:#fbfaf6; } body.vC .serif, body.vC h1, body.vC h2 { font-family:Georgia,"Times New Roman",serif; }
+  /* Editör paneli */
+  .panel { background:#eef1f3; min-height:100vh; }
+  .panel header { background:#1b2b30; color:#fff; padding:10px 16px; }
+  .q { border-left:4px solid var(--brand); }
+  .q.risk { border-left-color:var(--red); } .q.ihbar { border-left-color:var(--amber); } .q.siyasi { border-left-color:#4b3a8c; }
+  mark.risk { background:#ffd5d0; border-bottom:2px solid var(--red); }
+  .src { background:#f7f7f2; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; padding:10px; border-radius:6px; border:1px solid var(--line); max-height:260px; overflow:auto; }
+  .ilcecell { padding:6px; border-radius:6px; font-size:12.5px; text-align:center; }
+  /* Prototip çubuğu */
+  #proto { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:99; background:#111; color:#fff; border-radius:999px; padding:6px 8px; display:flex; gap:6px; align-items:center; box-shadow:0 6px 24px rgba(0,0,0,.35); font:13px system-ui,sans-serif; }
+  #proto button { background:#333; color:#fff; border:0; border-radius:999px; padding:6px 11px; cursor:pointer; font:inherit; }
+  #proto button.on { background:#f5d90a; color:#111; font-weight:700; }
+  #proto .lbl { padding:0 8px; min-width:190px; text-align:center; }
+  #proto .route { color:#9aa; font-size:11px; padding:0 6px; }
+  @media (max-width:760px){ .cols2,.cols3 { grid-template-columns:1fr !important; } #proto .route{display:none} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="proto">
+  <button id="prev" title="Önceki varyant (←)">◀</button>
+  <span class="lbl" id="vlabel"></span>
+  <button id="next" title="Sonraki varyant (→)">▶</button>
+  <button id="farkbtn" title="Farkı göster (F)">Farkı göster</button>
+  <button id="edbtn" title="Okur ↔ Editör (E)">Editör paneli</button>
+  <span class="route" id="route"></span>
+</div>
+<script>
+// ---------- ÖRNEK VERİ (uydurma) ----------
+const ILCELER = ["Adapazarı","Akyazı","Arifiye","Erenler","Ferizli","Geyve","Hendek","Karapürçek","Karasu","Kaynarca","Kocaali","Pamukova","Sapanca","Serdivan","Söğütlü","Taraklı"];
+const slug = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+const EDITOR = "A. Yılmaz (örnek)";
+let NEWS = [
+ {id:1, ilce:"Hendek", sutun:"İlçe", t:"Hendek'te Yeşilköy yolu asfalt çalışması için 3 gün trafiğe kapanıyor", s:"Belediye, 18–20 Aralık arasında Yeşilköy bağlantı yolunun kapalı olacağını, alternatif güzergâhın Dereboğazı üzerinden olduğunu duyurdu.", k:"Hendek Belediyesi", z:"09:40", img:false, duz:[]},
+ {id:2, ilce:"Akyazı", sutun:"İlçe", t:"Akyazı'da okul servis araçları kış öncesi denetlendi", s:"Kaymakamlık koordinasyonunda 64 servis aracı lastik, belge ve emniyet kemeri yönünden kontrol edildi; 3 araca eksiklik süresi verildi.", k:"Akyazı Kaymakamlığı", z:"08:55", duz:[]},
+ {id:3, ilce:"Büyükşehir", sutun:"Siyaset", t:"Büyükşehir Meclisi toplu taşıma tarifesini Aralık oturumunda görüştü", s:"Öğrenci ve 65 yaş üstü tarifesini içeren önerge plan ve bütçe komisyonuna havale edildi. Karar metni ve oylama dağılımı Siyaset Kaydı'nda.", k:"Sakarya Büyükşehir Belediye Meclisi", z:"Dün 17:20", duz:[{z:"Dün 18:05", n:"Komisyon adı düzeltildi: 'ulaşım' değil 'plan ve bütçe'."}]},
+ {id:4, ilce:"Sapanca", sutun:"İlçe", t:"Sapanca'da göl kıyısı yürüyüş yolunun 1,2 km'lik bölümü yenileniyor", s:"Kırkpınar ile merkez arasındaki bölümde zemin ve aydınlatma yenilenecek; çalışma süresince yaya geçişi kontrollü sağlanacak.", k:"Sapanca Belediyesi", z:"08:10", duz:[]},
+ {id:5, ilce:"Karasu", sutun:"İlçe", t:"Karasu'da balıkçı barınağına kış dönemi için ek bağlama alanı", s:"Fırtına uyarıları öncesinde küçük teknelerin barınağa alınması için 12 ek bağlama noktası açıldı.", k:"Karasu Kaymakamlığı", z:"Dün 15:30", duz:[]},
+ {id:6, ilce:"Adapazarı", sutun:"Spor", t:"Sakaryaspor evinde 2–1 kazandı, puanını 31'e çıkardı", s:"Spor muhabirimizin stattan aktardığı maçta ikinci yarıdaki iki gol galibiyeti getirdi. Puan tablosu Spor sayfasında otomatik güncellendi.", k:"Spor muhabiri (örnek) · maç tutanağı", z:"Dün 21:50", duz:[]},
+ {id:7, ilce:"Hendek", sutun:"Spor", t:"Hendekspor Süper Amatör'de liderliği korudu", s:"Deplasmanda alınan 1–0'lık galibiyetle Hendekspor ikinci sıradaki rakibiyle farkı 3 puana çıkardı.", k:"Spor muhabiri (örnek) · ASKF tablosu", z:"Dün 18:15", duz:[]},
+ {id:8, ilce:"Taraklı", sutun:"İlçe", t:"Taraklı'da tarihi konaklar için cephe onarımı başvuruları başladı", s:"Başvurular 15 Ocak'a kadar belediyenin fen işleri birimine yapılabilecek; öncelik tescilli yapılarda.", k:"Taraklı Belediyesi", z:"Dün 11:00", duz:[]},
+ {id:9, ilce:"Geyve", sutun:"İlçe", t:"Geyve'de ayva üreticilerine depolama desteği bilgilendirmesi yapıldı", s:"İlçe Tarım ve Orman Müdürlüğü, soğuk hava deposu hibesinin başvuru şartlarını üreticilere anlattı.", k:"Geyve Kaymakamlığı", z:"Pzt 14:20", duz:[]},
+ {id:10, ilce:"Serdivan", sutun:"İlçe", t:"Serdivan'da iki mahallede doğalgaz hattı çalışması başlıyor", s:"Çalışma süresince Kemalpaşa ve Arabacıalanı'nda bazı sokaklarda tek şerit trafik uygulanacak.", k:"Serdivan Belediyesi", z:"Pzt 10:05", duz:[]},
+ {id:11, ilce:"Kocaali", sutun:"İlçe", t:"Kocaali'de sahil şeridine kış dönemi uyarı levhaları yerleştirildi", s:"Dalga ve akıntı riskine karşı 9 noktaya uyarı levhası konuldu.", k:"Kocaali Kaymakamlığı", z:"Pzt 09:30", duz:[]},
+ {id:12, ilce:"Pamukova", sutun:"İlçe", t:"Pamukova'da köy yollarında karla mücadele ekipleri hazır", s:"Büyükşehir'in Pamukova şantiyesinde 4 araç ve 120 ton tuz stoklandı.", k:"Sakarya Büyükşehir Belediyesi", z:"Paz 16:00", duz:[]},
+];
+const SERVIS = {
+  eczane:[{ilce:"Adapazarı",ad:"Şifa Eczanesi",adr:"Çark Cd. No:12"},{ilce:"Hendek",ad:"Merkez Eczanesi",adr:"Başpınar Mh."},{ilce:"Akyazı",ad:"Yeni Eczane",adr:"Cumhuriyet Cd."},{ilce:"Sapanca",ad:"Göl Eczanesi",adr:"Rüstempaşa Mh."},{ilce:"Serdivan",ad:"Kampüs Eczanesi",adr:"Kemalpaşa Mh."}],
+  kesinti:[{tur:"Elektrik",ilce:"Hendek",yer:"Yeşilköy, Nuriye",saat:"10:00–15:00",k:"SEDAŞ"},{tur:"Su",ilce:"Erenler",yer:"Alancuma",saat:"09:00–13:00",k:"SASKİ"},{tur:"Elektrik",ilce:"Karasu",yer:"Yalı Mh.",saat:"13:00–16:30",k:"SEDAŞ"}],
+  deprem:[{m:"2,4",yer:"Akyazı (Sakarya)",z:"06:12",d:"7,1 km"},{m:"1,9",yer:"Sapanca Gölü",z:"Dün 23:41",d:"5,3 km"},{m:"3,1",yer:"Marmara Denizi – Gölcük açıkları",z:"Dün 14:02",d:"9,8 km"}],
+  gol:{seviye:"30,42 m", fark:"−18 cm (30 gün)", kritik:"29,50 m"},
+  okul:"Bugün Sakarya genelinde okullar açık. (Valilik duyurusu yok · son kontrol 07:30)",
+};
+const SIYASET = [
+  {no:"2026/412", z:"10.12.2026", konu:"Toplu taşıma tarifesinde öğrenci ve 65+ düzenlemesi", sonuc:"Komisyona havale", oy:{"Parti A":[22,0,0],"Parti B":[0,14,0],"Parti C":[5,0,1]}},
+  {no:"2026/398", z:"10.12.2026", konu:"Hendek–Akyazı bağlantı yolu kamulaştırma kararı", sonuc:"Kabul", oy:{"Parti A":[22,0,0],"Parti B":[13,0,1],"Parti C":[6,0,0]}},
+  {no:"2026/377", z:"12.11.2026", konu:"Sapanca Gölü koruma alanında imar planı değişikliği", sonuc:"Ret", oy:{"Parti A":[4,18,0],"Parti B":[0,14,0],"Parti C":[0,6,0]}},
+];
+let QUEUE = [
+  {id:101, tip:"taslak", ilce:"Söğütlü", k:"Söğütlü Kaymakamlığı", birlesik:1,
+   t:"Söğütlü'de muhtarlarla kış hazırlığı toplantısı yapıldı",
+   d:"Söğütlü Kaymakamı başkanlığında ilçedeki 23 mahalle muhtarıyla kış hazırlıkları toplantısı yapıldı. Toplantıda karla mücadele, köy yolları ve ihtiyaç sahibi hanelere yakacak yardımı konuları görüşüldü.",
+   src:"T.C. SÖĞÜTLÜ KAYMAKAMLIĞI\nBasın Duyurusu — 16.12.2026\n\nKaymakamımız başkanlığında ilçemiz Mahalle Muhtarları ile Kış Tedbirleri Toplantısı icra edilmiştir. Toplantıda; karla mücadele, köy yollarının açık tutulması ve ihtiyaç sahibi ailelere yakacak yardımı konuları istişare edilmiştir. 23 mahalle muhtarımız toplantıya katılım sağlamıştır..."},
+  {id:102, tip:"taslak", ilce:"Adapazarı", k:"Sakarya Valiliği + İl Emniyet + AFAD İl (3 bülten birleştirildi)", birlesik:3, risk:true,
+   t:"Adapazarı'nda yılbaşı öncesi trafik ve güvenlik tedbirleri açıklandı",
+   d:"Valilik, Emniyet ve AFAD'ın ortak açıklamasına göre yılbaşı gecesi Adapazarı merkezde 6 noktada trafik düzenlemesi yapılacak. <mark class='risk' title='TCK 217/A: doğrulanmamış iddia riski'>Sosyal medyada yayılan 'meydan kapatılacak' iddiası</mark> açıklamada yer almıyor.",
+   src:"SAKARYA VALİLİĞİ — 15.12.2026\nYılbaşı tedbirleri kapsamında ... 6 noktada trafik düzenlemesi ...\n---\nİL EMNİYET MÜDÜRLÜĞÜ — 15.12.2026\n... ek ekip görevlendirilecektir ...\n---\nAFAD SAKARYA — 15.12.2026\n... olumsuz hava koşullarına karşı ..."},
+  {id:103, tip:"siyasi", ilce:"Büyükşehir", k:"Parti B İl Başkanlığı (yerel gündem)",
+   t:"Parti B, toplu taşıma tarifesi önergesinin komisyona havalesini eleştirdi",
+   d:"Parti B İl Başkanlığı, öğrenci tarifesi önergesinin komisyona havale edilmesine ilişkin yazılı açıklama yaptı. Parti A'ya yorum hakkı için soru iletildi.",
+   src:"(Parti B İl Başkanlığı yazılı açıklaması — örnek)", yorum:"Parti A'dan yorum istendi · 2 sa önce · yanıt bekleniyor"},
+  {id:104, tip:"ihbar", ilce:"Karapürçek", k:"Site formu · İhbarcı kimliği yalnız editörde",
+   t:"[DOĞRULANMAMIŞ] Karapürçek Ahmediye'de su borusu patladı, yol göle döndü",
+   d:"Okur, fotoğrafla birlikte Ahmediye Mahallesi'nde ana yolda su borusu patladığını bildirdi. Teyit için: SASKİ arıza kaydı ya da iki bağımsız teyit.",
+   src:"İhbar #2231 · 07:58 · fotoğraf 1 (plaka bulanıklaştırılacak) · telefon: editörde", teyit:"0/2 teyit"},
+];
+const PUBLISHED_TODAY = {Adapazarı:5,Akyazı:3,Arifiye:2,Erenler:2,Ferizli:2,Geyve:3,Hendek:4,Karapürçek:1,Karasu:3,Kaynarca:2,Kocaali:2,Pamukova:2,Sapanca:3,Serdivan:4,"Söğütlü":0,Taraklı:2};
+
+// ---------- DURUM ----------
+const VARIANTS = [{k:"A",n:"İlçe Önce"},{k:"B",n:"Canlı Pano"},{k:"C",n:"Kayıt Defteri"}];
+const qs = new URLSearchParams(location.search);
+let variant = VARIANTS.find(v=>v.k===qs.get("variant"))?.k || "A";
+let myIlce = localStorage.getItem("proto-ilce") || null; // yalnız demo hissi için; silinebilir
+const route = () => (location.hash.slice(1) || "/");
+const go = h => { location.hash = h; };
+
+// ---------- ORTAK PARÇALAR ----------
+const fark = txt => `<div class="fark">${txt}</div>`;
+const tagFor = n => n.sutun==="Siyaset" ? `<span class="tag siyaset">Siyaset Kaydı</span>` : n.sutun==="Spor" ? `<span class="tag spor">Spor</span>` : `<span class="tag">${n.ilce}</span>`;
+const imza = n => `Belde Sakarya Haber Merkezi · Kaynak: ${n.k} · Editör: ${EDITOR}`;
+const newsLink = n => `<a href="#/haber/${n.id}"><b>${n.t}</b></a>`;
+const ad = (i,max,h=90) => `<div class="ad" style="height:${h}px">Reklam alanı ${i}/${max} · boyutu ayrılmış · Sessiz Yayın'da kapalı</div>`;
+const sample = `<div class="sample">ÖRNEK İÇERİK — prototip. Gerçek demo resmî kaynaklardan hazırlanmış Sakarya verisiyle çalışır.</div>`;
+const follow = `<span class="row"><a class="btn" href="#/">WhatsApp Kanalı'nı takip et</a><a class="btn">🔔 Bildirim<span class="tanitim">TANITIM</span></a></span>`;
+
+function header(active){
+  const items = variant==="A"
+    ? [["#/","İlçeler"],["#/servis","Servis"],["#/siyaset","Siyaset Kaydı"],["#/spor","Spor"]]
+    : variant==="B"
+    ? [["#/","Şimdi"],["#/servis","Eczane · Kesinti · Deprem"],["#/siyaset","Meclis"],["#/spor","Spor"],["#/ilceler","16 İlçe"]]
+    : [["#/","Bugün"],["#/ilceler","İlçe"],["#/servis","Servis"],["#/siyaset","Siyaset Kaydı"],["#/spor","Spor"]];
+  return `${sample}<header class="site"><div class="wrap row" style="justify-content:space-between;padding:12px 16px">
+    <a href="#/" class="logo ${variant==="C"?"serif":""}">Belde <b>Sakarya</b></a>
+    <nav class="nav">${items.map(([h,l])=>`<a href="${h}" class="${active===h?"on":""}">${l}</a>`).join("")}</nav>
+    ${follow}</div></header>`;
+}
+const footer = () => `<footer class="wrap meta" style="padding:30px 16px">Künye · Yayın İlkeleri · Nasıl çalışıyoruz (yapay zekâ kullanımı) · İhbar et · KVKK · sakarya.belde.com.tr
+  ${fark("Künye, Yayın İlkeleri ve 'Nasıl çalışıyoruz' her sayfanın altında: Basın Kanunu ve Google şeffaflık şartı kutudan hazır.")}</footer>`;
+
+// ---------- VARYANT A: İLÇE ÖNCE ----------
+function homeA(){
+  const counts = ILCELER.map(i=>[i, NEWS.filter(n=>n.ilce===i).length]);
+  return header("#/") + `<main class="wrap" style="padding-top:18px">
+   <h1 style="font-size:28px">Sakarya'nın 16 ilçesinden haber, ilk elden.</h1>
+   ${fark("Başlık Sütun İlçe: ana sayfanın ilk ekranı 16 ilçenin kendisi. Rakiplerde ilçe yalnız bir etiket; burada her ilçe kalıcı bir sayfa.")}
+   ${myIlce?`<div class="card row" style="margin:10px 0;background:var(--brand2)">📍 Senin ilçen: <b>${myIlce}</b> <a class="btn solid" href="#/ilce/${slug(myIlce)}">${myIlce} sayfası</a> <a class="meta" href="#" onclick="setIlce(null);return false">değiştir</a></div>`
+     :`<div class="meta" style="margin:6px 0 12px">İlçeni seç, bu cihaz hatırlasın (üyelik yok).</div>`}
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    ${ILCELER.map(i=>{ const last = NEWS.find(n=>n.ilce===i); const ecz = SERVIS.eczane.find(e=>e.ilce===i); const kes = SERVIS.kesinti.find(e=>e.ilce===i);
+      return `<a class="card" href="#/ilce/${slug(i)}" onclick="setIlce('${i}')" style="display:block">
+        <div class="row" style="justify-content:space-between"><b style="font-size:16px">${i}</b><span class="pill">${PUBLISHED_TODAY[i]} haber/7 gün</span></div>
+        <div style="font-size:13px;margin:6px 0;min-height:38px">${last?last.t:'<span class="meta">Bu hafta resmî kaynakta yeni duyuru yok.</span>'}</div>
+        <div class="meta">${kes?`⚡ ${kes.tur} kesintisi ${kes.saat}`:"⚡ Planlı kesinti yok"} · ${ecz?`💊 ${ecz.ad}`:"💊 Nöbetçi: il listesi"}</div></a>`; }).join("")}
+   </div>
+   <div style="margin:18px 0">${ad(1,3)}</div>
+   <div class="grid cols2" style="grid-template-columns:2fr 1fr">
+     <section class="card"><h2>Son haberler</h2>${NEWS.slice(0,6).map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${tagFor(n)} ${newsLink(n)}<div class="meta">${n.z}</div></div>`).join("")}</section>
+     <aside class="grid">${servisMini()}${siyasetMini()}</aside>
+   </div></main>` + footer();
+}
+// ---------- VARYANT B: CANLI PANO ----------
+function homeB(){
+  return header("#/") + `<main class="wrap" style="padding-top:14px">
+   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Sakarya'da şu an</h2><span class="meta"><span class="dot"></span> Son güncelleme 09:42 · resmî kaynaklardan otomatik</span></div>
+   ${fark("Servis İçeriği ilk ekranda ve editörsüz akıyor: resmî veriden şablonla, 1–5 dakikada bir. Okuru her gün geri getiren şey bu (Geri Dönen Okur).")}
+   <div class="grid cols3" style="grid-template-columns:repeat(5,1fr);margin:10px 0">
+     ${[["💊 Nöbetçi eczane",`${SERVIS.eczane.length*3}+ eczane`,"16 ilçe, 09:00'da yenilendi"],
+        ["⚡ Kesinti",`${SERVIS.kesinti.length} planlı`,SERVIS.kesinti.map(k=>k.ilce).join(", ")],
+        ["🌍 Deprem",`Son: M${SERVIS.deprem[0].m}`,`${SERVIS.deprem[0].yer} · ${SERVIS.deprem[0].z}`],
+        ["🌊 Sapanca Gölü",SERVIS.gol.seviye,SERVIS.gol.fark],
+        ["🏫 Okul","Açık","Valilik duyurusu yok"]].map(([a,b,c])=>`<a class="card" href="#/servis" style="display:block"><div class="meta">${a}</div><div style="font-size:20px;font-weight:800">${b}</div><div class="meta">${c}</div></a>`).join("")}
+   </div>
+   <div class="meta">🌊 Göl seviyesi kutusu · <i>Örnek Firma katkılarıyla</i> ${fark("Servis Sponsorluğu: tek gelir biçimi bu kutu etiketi. Sponsorlu haber yok.")}</div>
+   <div class="grid cols2" style="grid-template-columns:220px 1fr 300px;margin-top:14px">
+     <aside class="card"><b>16 İlçe</b>${ILCELER.map(i=>`<div><a href="#/ilce/${slug(i)}">${i}</a> <span class="meta">${PUBLISHED_TODAY[i]}</span></div>`).join("")}</aside>
+     <section class="card"><h2>Haber akışı</h2>
+       ${NEWS.map(n=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="row">${tagFor(n)}<span class="meta">${n.z}</span></div>${newsLink(n)}<div class="meta">Kaynak: ${n.k}</div></div>`).join("")}
+       ${fark("Her haberin altında resmî kaynağı yazılı. Ulusal haber, magazin, köşe yazısı yok — akışta yalnız Sakarya.")}
+     </section>
+     <aside class="grid" style="align-content:start">${siyasetMini()}${sporMini()}${ad(1,3,250)}</aside>
+   </div></main>` + footer();
+}
+// ---------- VARYANT C: KAYIT DEFTERİ ----------
+function homeC(){
+  const lead = NEWS[0];
+  const sec = (baslik, vaat, inner, notu) => `<section style="border-top:3px solid var(--ink);padding-top:10px;margin-top:22px">
+     <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:24px;margin:0">${baslik}</h2><span class="meta serif" style="font-style:italic">${vaat}</span></div>${notu?fark(notu):""}${inner}</section>`;
+  return header("#/") + `<main class="wrap" style="padding-top:16px;max-width:980px">
+   <div class="meta serif" style="text-align:center;border-bottom:1px solid var(--ink);padding-bottom:6px">16 Aralık 2026, Çarşamba · Sakarya · Bugün yayımlanan: 14 haber, 16 ilçenin 15'inden</div>
+   <div class="grid cols2" style="grid-template-columns:2fr 1fr;margin-top:14px">
+     <article><span class="tag">${lead.ilce}</span><h1 style="font-size:34px;margin-top:6px"><a href="#/haber/${lead.id}">${lead.t}</a></h1><p class="serif" style="font-size:17px">${lead.s}</p><div class="meta">${imza(lead)}</div></article>
+     <aside class="card" style="background:#fff"><b>Bu yayın ne yapmaz</b><ul style="padding-left:18px;margin:6px 0;font-size:14px"><li>Ulusal haber ve magazin yok</li><li>Köşe yazısı, yorum yok</li><li>Sayfada en fazla 3 reklam; açılır pencere yok</li><li>Editör onaylamadan haber yayımlanmaz</li></ul><a class="meta" href="#/">Yayın İlkeleri →</a>
+       ${fark("'Hızlı ve sade' vaadi okura açıkça yazılı: rakiplerde yoğun reklam ve kopya bülten yaygın.")}</aside>
+   </div>
+   ${sec("İlçe","16 ilçe, her hafta, ilk elden",`<div class="grid cols3" style="grid-template-columns:repeat(4,1fr)">${NEWS.filter(n=>n.sutun==="İlçe").slice(1,9).map(n=>`<div><span class="tag">${n.ilce}</span><div class="serif" style="font-size:16px;margin-top:4px">${newsLink(n)}</div><div class="meta">${n.z}</div></div>`).join("")}</div>
+      <div class="meta" style="margin-top:8px">${ILCELER.map(i=>`<a href="#/ilce/${slug(i)}">${i}</a>`).join(" · ")}</div>`,"Başlık Sütun: ilçe şeridi ana sayfanın omurgası; 16 ilçe adı her zaman görünür.")}
+   ${sec("Servis","Günlük hayat için, her 5 dakikada bir",servisMini(true),"Servis haber değil: otomatik, editörsüz, resmî veriden.")}
+   ${sec("Siyaset Kaydı","Yorum değil, kayıt",siyasetTable(2),"Her karar kaynak PDF'ine bağlı; her parti aynı formatta. Prestij buradan gelir.")}
+   ${sec("Spor","Sakaryaspor ve ilçe amatör kulüpleri",`<div class="grid cols2" style="grid-template-columns:1fr 1fr">${NEWS.filter(n=>n.sutun==="Spor").map(n=>`<div class="serif" style="font-size:16px">${newsLink(n)}<div class="meta">${n.z}</div></div>`).join("")}</div>`)}
+   <div style="margin-top:22px">${ad(1,3)}</div>
+  </main>` + footer();
+}
+// ---------- MİNİ KUTULAR ----------
+function servisMini(wide){
+  return `<div class="card"><div class="row" style="justify-content:space-between"><b>Servis</b><a class="meta" href="#/servis">tümü →</a></div>
+   <div class="grid" style="grid-template-columns:${wide?"repeat(4,1fr)":"1fr"};gap:6px;margin-top:6px;font-size:13.5px">
+    <div>💊 <b>Nöbetçi eczane</b><br>${SERVIS.eczane.slice(0,2).map(e=>`${e.ilce}: ${e.ad}`).join("<br>")}</div>
+    <div>⚡ <b>Kesinti</b><br>${SERVIS.kesinti.slice(0,2).map(k=>`${k.ilce} ${k.saat} (${k.tur})`).join("<br>")}</div>
+    <div>🌍 <b>Deprem</b><br>M${SERVIS.deprem[0].m} ${SERVIS.deprem[0].yer}, ${SERVIS.deprem[0].z}</div>
+    <div>🌊 <b>Sapanca Gölü</b><br>${SERVIS.gol.seviye} (${SERVIS.gol.fark})</div>
+   </div></div>`;
+}
+const siyasetMini = () => `<div class="card"><div class="row" style="justify-content:space-between"><b>Siyaset Kaydı</b><a class="meta" href="#/siyaset">arşiv →</a></div>${SIYASET.slice(0,2).map(s=>`<div style="font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)">${s.konu}<div class="meta">Karar ${s.no} · ${s.z} · <b>${s.sonuc}</b></div></div>`).join("")}</div>`;
+const sporMini = () => `<div class="card"><b>Spor</b><table style="font-size:13px;margin-top:4px"><tr><th>Sakaryaspor</th><td>2–1</td><td>31 P</td></tr><tr><th>Hendekspor (S.Amatör)</th><td>1–0</td><td>1.</td></tr><tr><th>Akyazıspor (S.Amatör)</th><td>2–2</td><td>4.</td></tr></table></div>`;
+function siyasetTable(n){
+  return `<table><tr><th>Karar</th><th>Konu</th><th>Sonuç</th><th>Oylama (kabul / ret / çekimser)</th><th></th></tr>${SIYASET.slice(0,n).map(s=>`<tr><td>${s.no}<div class="meta">${s.z}</div></td><td>${s.konu}</td><td><b>${s.sonuc}</b></td><td>${Object.entries(s.oy).map(([p,[a,r,c]])=>`<div>${p}: ${a} / ${r} / ${c}</div>`).join("")}</td><td><a class="meta" href="#/siyaset">📄 karar PDF</a></td></tr>`).join("")}</table>`;
+}
+// ---------- İLÇE SAYFASI (varyanta göre) ----------
+function ilcePage(s){
+  const ilce = ILCELER.find(i=>slug(i)===s) || "Hendek";
+  const news = NEWS.filter(n=>n.ilce===ilce);
+  const kes = SERVIS.kesinti.filter(k=>k.ilce===ilce), ecz = SERVIS.eczane.filter(e=>e.ilce===ilce);
+  const servisBox = `<div class="card"><b>${ilce} servis</b><div style="font-size:13.5px;margin-top:4px">💊 ${ecz.length?ecz.map(e=>`${e.ad} — ${e.adr}`).join("<br>"):"Bu ilçe için düzenli eczane verisi yok → <a href='#/servis'>il listesi</a>"}<br>⚡ ${kes.length?kes.map(k=>`${k.tur}: ${k.yer}, ${k.saat} (${k.k})`).join("<br>"):"Planlı kesinti yok"}</div>
+    ${fark("İlçe servis kutusu yalnız o ilçenin düzenli verisi varsa açılır; yoksa il tablosuna yönlendirir. Boş sayfa yok.")}</div>`;
+  const meclis = `<div class="card"><b>${ilce} Belediye Meclisi</b> <span class="tanitim">TANITIM</span><div class="meta">İlçe meclis kararları Tanıtım Sürümü'nde eklenir. Büyükşehir kararlarında ${ilce}: <a href="#/siyaset">1 karar</a></div></div>`;
+  const amator = ilce==="Hendek"||ilce==="Akyazı" ? `<div class="card"><b>Amatör spor</b>${sporMini().replace('<div class="card"><b>Spor</b>','<div>')}</div>` : "";
+  const list = news.length ? news.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)">${tagFor(n)} ${newsLink(n)}<div class="meta">${n.s}</div><div class="meta">${n.z} · Kaynak: ${n.k}</div></div>`).join("")
+    : `<p class="meta">Bu hafta ${ilce} için resmî kaynakta yeni duyuru yok.</p>`;
+  const head = `<div class="row" style="justify-content:space-between"><h1 style="font-size:30px;margin:0">${ilce}</h1><span class="row"><a class="btn">🔔 ${ilce} bildirimleri<span class="tanitim">TANITIM</span></a><a class="meta" href="#/">← ${variant==="A"?"16 ilçe":"ana sayfa"}</a></span></div>
+    ${fark(`Kalıcı İlçe Sayfası: sakarya.belde.com.tr/${s}. ${ilce} haberleri, servisi, meclisi ve amatör sporu tek adreste; ilçe bazlı bildirim abonesi buradan toplanır.`)}`;
+  let body;
+  if (variant==="A") body = `<div class="grid cols2" style="grid-template-columns:2fr 1fr;margin-top:12px"><section class="card"><h2>Haberler</h2>${list}</section><aside class="grid" style="align-content:start">${servisBox}${meclis}${amator}${ad(1,3,250)}</aside></div>`;
+  else if (variant==="B") body = `<div class="grid cols3" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">${servisBox}${meclis}${amator||`<div class="card meta">Bu ilçede amatör lig takibi yok.</div>`}</div><section class="card" style="margin-top:14px"><h2>${ilce} akışı</h2>${list}</section><div style="margin-top:14px">${ad(1,3)}</div>`;
+  else body = `<div style="margin-top:12px">${news[0]?`<article style="border-bottom:3px solid var(--ink);padding-bottom:12px"><h2 style="font-size:28px">${newsLink(news[0])}</h2><p class="serif" style="font-size:17px">${news[0].s}</p><div class="meta">${imza(news[0])}</div></article>`:""}
+      <div class="grid cols2" style="grid-template-columns:2fr 1fr;margin-top:14px"><section>${list}</section><aside class="grid" style="align-content:start">${servisBox}${meclis}${amator}</aside></div><div style="margin-top:14px">${ad(1,3)}</div></div>`;
+  return header(variant==="A"?"#/":"#/ilceler") + `<main class="wrap" style="padding-top:18px">${head}${body}</main>` + footer();
+}
+function ilcelerPage(){ return header("#/ilceler") + `<main class="wrap" style="padding-top:18px"><h1>16 ilçe</h1><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${ILCELER.map(i=>`<a class="card" href="#/ilce/${slug(i)}"><b>${i}</b><div class="meta">${PUBLISHED_TODAY[i]} haber/7 gün</div></a>`).join("")}</div></main>`+footer(); }
+// ---------- ORTAK SAYFALAR ----------
+function haberPage(id){
+  const n = NEWS.find(x=>x.id==id) || NEWS[0];
+  const related = NEWS.filter(x=>x.ilce===n.ilce && x.id!==n.id).slice(0,3);
+  return header("") + `<main class="wrap" style="padding-top:18px;max-width:780px">
+   <div class="row">${tagFor(n)} <a class="meta" href="#/ilce/${slug(n.ilce)}">${n.ilce} sayfası →</a></div>
+   <h1 style="font-size:32px;margin-top:8px">${n.t}</h1>
+   <div class="meta">${imza(n)}<br>Yayımlanma: 16.12.2026 ${n.z} · Güncelleme: ${n.duz.length?n.duz[0].z:"—"}</div>
+   ${fark("İmza uydurma yazar değil: Haber Merkezi + Resmî Kaynak + onaylayan editör. Google'ın yapay zekâ şeffaflığı şartı ve Basın Kanunu künye/tarih şartı burada karşılanıyor.")}
+   <div style="margin:14px 0;height:300px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#2a8a7c);color:#fff;display:flex;align-items:flex-end;padding:18px"><div><div style="opacity:.8">BELDE SAKARYA · ${n.ilce.toLocaleUpperCase("tr")}</div><div style="font-size:22px;font-weight:800">${n.t}</div></div></div>
+   ${fark("Görselsiz habere ilçe kapak şablonu otomatik üretilir (≥1200 px, Discover için). Yapay zekâ görseli ve ajans fotoğrafı yok.")}
+   <p style="font-size:17px">${n.s}</p><p style="font-size:17px">Açıklamada, çalışmanın hava koşullarına bağlı olarak uzayabileceği ve güncel bilginin kurumun sayfasından takip edilebileceği belirtildi.</p>
+   ${ad(1,3)}
+   <div class="card" style="margin:14px 0"><div class="row"><b>Belde Sakarya'yı Google'da tercih et</b><a class="btn">Google'da tercih et ★</a></div><div class="meta">Arama sonuçlarındaki "Öne çıkan haberler"de bu yayını daha sık görürsünüz.</div></div>
+   ${fark("Google 'tercih edilen kaynak' düğmesi her haberde: Geri Dönen Okur'un ilk aracı.")}
+   <div class="card"><b>Düzeltme geçmişi</b>${n.duz.length?n.duz.map(d=>`<div class="meta">${d.z}: ${d.n}</div>`).join(""):`<div class="meta">Bu haberde düzeltme yok. Düzeltme talebi: 1 gün içinde yanıt.</div>`}</div>
+   ${related.length?`<h3 style="margin-top:18px">${n.ilce}'den diğer haberler</h3>${related.map(r=>`<div>${newsLink(r)}</div>`).join("")}`:""}
+  </main>` + footer();
+}
+function servisPage(){
+  return header("#/servis") + `<main class="wrap" style="padding-top:18px"><h1>Servis</h1><div class="meta"><span class="dot"></span> Resmî kaynaklardan otomatik · Editör onayı gerekmez · son güncelleme 09:42</div>
+   ${fark("Beş servis türü, her biri kaynağı hazır olduğu gün açılır. Rakiplerde bu aramalar (kesinti, eczane, göl seviyesi) boş alan.")}
+   <div class="grid cols2" style="grid-template-columns:1fr 1fr;margin-top:12px">
+    <div class="card"><h3>💊 Nöbetçi eczaneler</h3><table>${SERVIS.eczane.map(e=>`<tr><td>${e.ilce}</td><td><b>${e.ad}</b></td><td class="meta">${e.adr}</td></tr>`).join("")}</table><div class="meta">Kaynak: Sakarya Eczacı Odası (izin bekleniyor — örnek)</div></div>
+    <div class="card"><h3>⚡ Planlı kesintiler</h3><table>${SERVIS.kesinti.map(k=>`<tr><td>${k.tur}</td><td>${k.ilce} · ${k.yer}</td><td>${k.saat}</td><td class="meta">${k.k}</td></tr>`).join("")}</table></div>
+    <div class="card"><h3>🌍 Son depremler</h3><table>${SERVIS.deprem.map(d=>`<tr><td><b>M${d.m}</b></td><td>${d.yer}</td><td>${d.z}</td><td class="meta">derinlik ${d.d}</td></tr>`).join("")}</table><div class="meta">Kaynak: AFAD · M≥4,0'da kart anında, mesai dışında da yayımlanır</div></div>
+    <div class="card"><h3>🌊 Sapanca Gölü su seviyesi</h3><div style="font-size:30px;font-weight:800">${SERVIS.gol.seviye}</div><div class="meta">${SERVIS.gol.fark} · kritik eşik ${SERVIS.gol.kritik}</div>
+      <svg viewBox="0 0 300 60" width="100%" height="60"><polyline fill="none" stroke="#0f5b5c" stroke-width="2" points="0,12 30,14 60,15 90,20 120,24 150,27 180,33 210,36 240,40 270,44 300,47"/></svg>
+      <div class="meta"><i>Örnek Firma katkılarıyla</i></div>${fark("Servis Sponsorluğu: '… katkılarıyla' etiketi, içeriği etkilemez.")}</div>
+    <div class="card"><h3>🏫 Okul durumu</h3>${SERVIS.okul}</div>
+    ${ad(1,1)}
+   </div></main>` + footer();
+}
+function siyasetPage(){
+  return header("#/siyaset") + `<main class="wrap" style="padding-top:18px"><h1>Siyaset Kaydı</h1><div class="meta">Sakarya Büyükşehir Belediye Meclisi · 2019'dan bu yana 1.840 karar · aranabilir</div>
+   ${fark("Yorum değil kayıt: her karar kaynak PDF'ine bağlı, oylama her parti için aynı formatta. Geriye dönük arşiv kurulumda Batch API ile hazırlanır. (Prototipte parti adları bilerek 'Parti A/B/C'.)")}
+   <div class="card" style="margin:12px 0"><input placeholder="Karar, mahalle ya da konu ara… (ör. 'Sapanca imar')" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:6px"></div>
+   <div class="card">${siyasetTable(3)}</div>
+   <div class="card" style="margin-top:12px"><b>16 ilçe meclisi</b> <span class="tanitim">TANITIM</span> <span class="meta">· haftalık Meclis Özeti e-postası</span></div>
+  </main>` + footer();
+}
+function sporPage(){ return header("#/spor") + `<main class="wrap" style="padding-top:18px"><h1>Spor</h1><div class="grid cols2" style="grid-template-columns:2fr 1fr"><section class="card">${NEWS.filter(n=>n.sutun==="Spor").map(n=>`<div style="padding:8px 0">${newsLink(n)}<div class="meta">${n.s}</div></div>`).join("")}</section>${sporMini()}</div>${fark("Skor ve tablolar otomatik; metni spor muhabiri yazar, editör onaylar. Kulüpler için gömülebilir skor kutusu Tanıtım Sürümü'nde.")}</main>`+footer(); }
+
+// ---------- EDİTÖR PANELİ (ortak) ----------
+let sel = null;
+function editorPage(){
+  const groups = [["taslak","Haber Taslağı kuyruğu"],["siyasi","Siyasi açıklama kuyruğu"],["ihbar","İhbar kuyruğu"]];
+  const item = QUEUE.find(q=>q.id===sel) || QUEUE[0];
+  return `<div class="panel">${sample}<header class="row" style="justify-content:space-between"><b>Belde Sakarya · Editör paneli</b><span class="meta" style="color:#cfd8dc">${EDITOR} · sorumlu müdür · mesai 08:00–19:00</span><a href="#/" style="color:#fff">Okur sitesine dön →</a></header>
+   <div class="wrap" style="padding-top:14px;max-width:1300px">
+    <div class="card"><div class="row" style="justify-content:space-between"><b>İlçe kırmızı panosu — son 7 gün (kural: haftada ≥2 haber)</b><span class="meta">Bugün onaylanan: ${NEWS.filter(n=>n.z.startsWith("az")||/^\d/.test(n.z)).length} · hedef 12–20</span></div>
+      <div class="grid" style="grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px">${ILCELER.map(i=>{const c=PUBLISHED_TODAY[i];return `<div class="ilcecell" style="background:${c>=2?"#e3f3ea":c==1?"#fdecc8":"#fbd5d0"}"><b>${i}</b><br>${c} haber</div>`}).join("")}</div>
+      ${fark("Tek editör 16 ilçeyi bu panoyla yönetir: kırmızı ilçe, editörün bugün o ilçeye gitmesi gerektiğini söyler.")}</div>
+    <div class="grid cols2" style="grid-template-columns:340px 1fr;margin-top:14px">
+     <aside class="grid" style="align-content:start">${groups.map(([g,l])=>`<div class="card"><b>${l}</b> <span class="pill">${QUEUE.filter(q=>q.tip===g).length}</span>${QUEUE.filter(q=>q.tip===g).map(q=>`<div class="q ${q.tip} ${q.risk?"risk":""}" style="padding:6px 8px;margin-top:6px;background:${q.id===item?.id?"#eef6f5":"#fff"};cursor:pointer" onclick="sel=${q.id};render()"><div style="font-size:13.5px;font-weight:600">${q.t}</div><div class="meta">${q.ilce} · ${q.birlesik>1?q.birlesik+" bülten birleşti · ":""}${q.risk?"⚠ risk işareti":""}${q.teyit||""}</div></div>`).join("")||`<div class="meta">Boş</div>`}</div>`).join("")}
+       ${fark("Üç ayrı kuyruk: yapay zekâ taslağı, siyasi açıklama, ihbar. Hiçbiri editör onayı olmadan okura görünmez.")}</aside>
+     ${item?`<section class="card"><div class="row" style="justify-content:space-between"><span class="row"><span class="tag ${item.tip==="siyasi"?"siyaset":""}">${item.tip==="taslak"?"Haber Taslağı":item.tip==="siyasi"?"Siyasi açıklama":"İhbar — doğrulanmamış"}</span><span class="meta">${item.k}</span></span><span class="meta">Hazırlayan: ${item.tip==="ihbar"?"okur formu":"yapay zekâ (Sonnet) · editör onayı bekliyor"}</span></div>
+       <div class="grid cols2" style="grid-template-columns:1fr 1fr;margin-top:10px">
+        <div><div class="meta">Taslak</div><h2 contenteditable="true" style="font-size:20px;outline:1px dashed #ccd">${item.t}</h2><div contenteditable="true" style="outline:1px dashed #ccd;padding:6px">${item.d}</div>
+          <div class="row" style="margin-top:8px"><span class="pill">İlçe: ${item.ilce}</span><span class="pill">İmza: Haber Merkezi · Kaynak: ${item.k.split(" (")[0]}</span></div>
+          ${item.yorum?`<div class="meta" style="margin-top:6px">💬 ${item.yorum}</div>`:""}
+          ${item.risk?`<div class="meta" style="color:var(--red);margin-top:6px">⚠ Haiku işaretledi: TCK 217/A — doğrulanmamış iddia tekrarı. Cümleyi çıkarın ya da Resmî Kaynak'a bağlayın.</div>`:""}
+          ${item.tip==="ihbar"?`<div class="row" style="margin-top:8px"><button class="btn">SASKİ'ye sor (teyit 1)</button><button class="btn">Kendim gördüm (teyit 2)</button><button class="btn">Fotoğrafı bulanıklaştır</button></div>`:""}
+        </div>
+        <div><div class="meta">Kaynak metin (yan yana)</div><div class="src">${item.src}</div>${fark("Editör her taslağı kaynakla yan yana görür; yapay zekâ kaynakta olmayan bilgi eklemez.")}</div>
+       </div>
+       <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        ${item.tip==="ihbar"?`<button class="btn solid" disabled style="opacity:.5">Onayla ve yayımla (2 teyit gerekli)</button>`:`<button class="btn solid" onclick="approve(${item.id})">Onayla ve yayımla</button>`}
+        <button class="btn">WhatsApp için kopyala</button><button class="btn red" onclick="reject(${item.id})">Reddet</button>
+        <span class="meta">Onaylayınca okur sitesinde ana sayfaya ve ${item.ilce} sayfasına düşer.</span></div>
+     </section>`:`<section class="card"><h2>Kuyruk boş 🎉</h2><p class="meta">Mesai dışında yalnız Servis İçeriği yayımlanır.</p></section>`}
+    </div></div></div>`;
+}
+window.approve = id => { const q = QUEUE.find(x=>x.id===id); const ilce = q.ilce==="Büyükşehir"?"Büyükşehir":q.ilce;
+  NEWS.unshift({id:Date.now(), ilce, sutun:q.tip==="siyasi"?"Siyaset":"İlçe", t:q.t.replace("[DOĞRULANMAMIŞ] ",""), s:q.d.replace(/<[^>]+>/g,""), k:q.k.split(" (")[0], z:"az önce", duz:[]});
+  if (PUBLISHED_TODAY[ilce]!==undefined) PUBLISHED_TODAY[ilce]++;
+  QUEUE = QUEUE.filter(x=>x.id!==id); sel = QUEUE[0]?.id ?? null; toast(`Yayımlandı: ${ilce} — okur sitesine geçip görebilirsin (E).`); render(); };
+window.reject = id => { QUEUE = QUEUE.filter(x=>x.id!==id); sel = QUEUE[0]?.id ?? null; toast("Reddedildi (kayıt tutuldu)."); render(); };
+window.setIlce = i => { myIlce = i; i?localStorage.setItem("proto-ilce",i):localStorage.removeItem("proto-ilce"); if(!i) render(); };
+function toast(m){ const t=document.createElement("div"); t.textContent=m; t.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1b2b30;color:#fff;padding:10px 16px;border-radius:8px;z-index:100;font-size:14px"; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+
+// ---------- YÖNLENDİRME + PROTOTİP ÇUBUĞU ----------
+function render(){
+  const r = route(); document.body.className = `v${variant}` + (document.body.dataset.fark==="1"?" farkon":"");
+  let html;
+  if (r==="/") html = {A:homeA,B:homeB,C:homeC}[variant]();
+  else if (r.startsWith("/ilce/")) html = ilcePage(r.split("/")[2]);
+  else if (r==="/ilceler") html = ilcelerPage();
+  else if (r.startsWith("/haber/")) html = haberPage(r.split("/")[2]);
+  else if (r==="/servis") html = servisPage();
+  else if (r==="/siyaset") html = siyasetPage();
+  else if (r==="/spor") html = sporPage();
+  else if (r==="/editor") html = editorPage();
+  else html = homeA();
+  document.getElementById("app").innerHTML = html;
+  const v = VARIANTS.find(x=>x.k===variant);
+  document.getElementById("vlabel").textContent = `${v.k} (${v.n})`;
+  document.getElementById("route").textContent = `${r} · kuyruk ${QUEUE.length} · haber ${NEWS.length}`;
+  document.getElementById("farkbtn").className = document.body.dataset.fark==="1"?"on":"";
+  document.getElementById("edbtn").textContent = r==="/editor"?"Okur sitesi":"Editör paneli";
+}
+function cycle(d){ const i = VARIANTS.findIndex(v=>v.k===variant); variant = VARIANTS[(i+d+VARIANTS.length)%VARIANTS.length].k;
+  const u = new URL(location); u.searchParams.set("variant",variant); history.replaceState(null,"",u); render(); }
+document.getElementById("prev").onclick = ()=>cycle(-1);
+document.getElementById("next").onclick = ()=>cycle(1);
+document.getElementById("farkbtn").onclick = ()=>{ document.body.dataset.fark = document.body.dataset.fark==="1"?"0":"1"; render(); };
+document.getElementById("edbtn").onclick = ()=> go(route()==="/editor"?"/":"/editor");
+addEventListener("keydown", e=>{ const t=e.target; if (t.closest && (t.closest("input,textarea,[contenteditable=true]"))) return;
+  if (e.key==="ArrowLeft") cycle(-1); if (e.key==="ArrowRight") cycle(1);
+  if (e.key==="f"||e.key==="F") document.getElementById("farkbtn").click();
+  if (e.key==="e"||e.key==="E") document.getElementById("edbtn").click(); });
+addEventListener("hashchange", ()=>{ render(); scrollTo(0,0); });
+render();
+</script>
+</body>
+</html>
