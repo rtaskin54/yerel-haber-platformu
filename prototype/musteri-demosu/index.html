@@ -205,10 +205,8 @@ function homeC(){
      <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:24px;margin:0">${baslik}</h2><span class="meta serif" style="font-style:italic">${vaat}</span></div>${notu?fark(notu):""}${inner}</section>`;
   return header("#/") + `<main class="wrap" style="padding-top:16px;max-width:980px">
    <div class="meta serif" style="text-align:center;border-bottom:1px solid var(--ink);padding-bottom:6px">16 Aralık 2026, Çarşamba · Sakarya · Bugün yayımlanan: 14 haber, 16 ilçenin 15'inden</div>
-   <div class="grid cols2" style="grid-template-columns:2fr 1fr;margin-top:14px">
+   <div style="margin-top:14px">
      <div>${mansetHTML()}${fark("Manşet: son 10 haber görsel + başlıkla döner (5 sn) ya da 1–10 numaralarıyla seçilir. Görsel kurum bülteni fotoğrafı; yoksa ilçe kapak şablonu. Editör onayladığı haber manşetin 1 numarasına düşer.")}</div>
-     <aside class="card" style="background:#fff"><b>Bu yayın ne yapmaz</b><ul style="padding-left:18px;margin:6px 0;font-size:14px"><li>Ulusal haber ve magazin yok</li><li>Köşe yazısı, yorum yok</li><li>Sayfada en fazla 3 reklam; açılır pencere yok</li><li>Editör onaylamadan haber yayımlanmaz</li></ul><a class="meta" href="#/">Yayın İlkeleri →</a>
-       ${fark("'Hızlı ve sade' vaadi okura açıkça yazılı: rakiplerde yoğun reklam ve kopya bülten yaygın.")}</aside>
    </div>
    ${sec("İlçe","16 ilçe, her hafta, ilk elden",`<div class="grid cols3" style="grid-template-columns:repeat(4,1fr)">${NEWS.filter(n=>n.sutun==="İlçe").slice(0,8).map(n=>`<div><span class="tag">${n.ilce}</span><div class="serif" style="font-size:16px;margin-top:4px">${newsLink(n)}</div><div class="meta">${n.z}</div></div>`).join("")}</div>
       <div class="meta" style="margin-top:8px">${ILCELER.map(i=>`<a href="#/ilce/${slug(i)}">${i}</a>`).join(" · ")}</div>`,"Başlık Sütun: ilçe şeridi ana sayfanın omurgası; 16 ilçe adı her zaman görünür.")}
