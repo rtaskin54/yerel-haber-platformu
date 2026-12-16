@@ -9,11 +9,11 @@ Platformu kullanan, kendi markası ve alan adıyla yayın yapan taraf (ör. Saka
 _Kaçınılacak:_ "müşteri" (yalnızca sözleşme ilişkisini anlatırken kullanılır).
 
 ## Yayın
-Bir kiracının okura görünen haber sitesi: tek marka, tek alan adı, bir veya birden fazla il kapsamı.
+Bir Kiracı'nın tek bir il için okura görünen haber sitesi: kendi alt alan adı, kendi künyesi ve sorumlu müdürü. Adı Çatı Ad + il adıdır ("Belde Sakarya").
 _Kaçınılacak:_ "portal", "gazete".
 
 ## İl Ağı
-Aynı markanın birden fazla ile yayılmış hali ("Belde Sakarya", "Belde Kocaeli"); tek kiracının birden çok il kapsayan yayını. Her il ayrı ayrı favorilenebilir ve takip edilebilir.
+Aynı Çatı Ad altındaki Yayınların bütünü ("Belde Sakarya", "Belde Kocaeli"); tek Kiracı'ya aittir. Her il ayrı ayrı favorilenebilir ve takip edilebilir.
 
 ## Çatı Ad
 Markanın ile göre değişmeyen kısmı (ör. "Belde"). Yayının okura görünen adı Çatı Ad + il adıdır: "Belde Sakarya". Çatı Ad hiçbir ile, plaka koduna ya da partiye bağlı değildir.
@@ -68,7 +68,7 @@ _Kaçınılacak:_ "okur haberi" (ihbar haber değildir).
 
 ## İhbarcı
 İhbar gönderen okur. Kimliği yalnız editörde kalır, haberde adı geçmez. İhbarcı, Gönüllü Muhabir değildir.
-_Kaçınılacak:_ "okur muhabiri", "kaynak" (kaynak doğrulamada kullanılan teyit merciidir).
+_Kaçınılacak:_ "okur muhabiri", "kaynak" (kaynak Resmî Kaynak demektir).
 
 ## Gönüllü Muhabir
 Kendi ilçesi için Haber Taslağı yazan, ücret almayan, yayın yetkisi olmayan okur. Yazdığı her taslak Editör Onayı'ndan geçer; imzada adı, ilçesi ve onaylayan editör yazar.
@@ -89,3 +89,11 @@ _Kaçınılacak:_ "beta", "MVP" (MVP iki sürümü birlikte anlatır).
 ## Tanıtım Sürümü
 Sessiz Yayın sürerken tamamlanan ve tanıtım başlamadan önce bitmesi gereken kapsam. Bitmezse tanıtım ertelenir; kapsam kısılmaz.
 _Kaçınılacak:_ "2. faz", "güncelleme".
+
+## Resmî Kaynak
+İçeriği taranan ya da bülteni kullanılan kurum (Valilik, Kaymakamlık, belediye, AFAD…). İmzadaki "Kaynak: …" her zaman bir Resmî Kaynak'tır.
+_Kaçınılacak:_ "kaynak" tek başına doğrulama anlamında.
+
+## Teyit
+Bir İhbar'ın ya da taslaktaki bilginin doğrulanma yolu: resmî kurum teyidi ya da iki bağımsız teyit (editörün kendi gözlemi bir teyittir).
+_Kaçınılacak:_ "iki bağımsız kaynak" (kaynak Resmî Kaynak demektir).
