@@ -101,3 +101,15 @@ _Kaçınılacak:_ "iki bağımsız kaynak" (kaynak Resmî Kaynak demektir).
 ## Servis Sponsorluğu
 Bir işletmenin bir Servis İçeriği kutusuna (ör. göl seviyesi, deprem) adını ve logosunu "… katkılarıyla" etiketiyle koyması. İçeriği etkilemez; siyaset, belediye ve spor kulübü içeriğine uygulanmaz, ilgili sektörden sponsor alınmaz (eczane sayfasına eczane).
 _Kaçınılacak:_ "sponsorlu haber", "advertorial" (pilotta yoktur).
+
+## Hizmet Ölçütü
+Platform'un tek başına kontrol ettiği, sözleşmeye bağlanan ölçüt: erişilebilirlik, sayfa hızı, Servis İçeriği'nin güncelliği, kırılan kaynağın onarım süresi, raporun teslimi gibi. Kaçırılırsa Kiracı'ya ücretten indirim doğar.
+_Kaçınılacak:_ "SLA" tek başına (sözleşme maddesinin adı olarak kullanılabilir), "hedef".
+
+## Ortak Hedef
+Platform, editör ve tanıtımın birlikte çalışmasına bağlı, sunumda Kiracı'ya verilen sayısal hedef (ör. Geri Dönen Okur, ilçe kapsaması, Siyaset Kaydı). Sözleşme yaptırımı yoktur; gözden geçirmeyle izlenir. Sunumdaki sayı temkinli alt sınırdır.
+_Kaçınılacak:_ "taahhüt", "garanti".
+
+## Pilot Ayı
+Pilotta zamanın sayıldığı birim. Ay 0, Açılış Sürümü'nün yayına girdiği gündür; "3. ay", "6. ay" hep buradan sayılır.
+_Kaçınılacak:_ "tanıtımdan sonraki ay" (tanıtım ertelenebilir).
