@@ -81,3 +81,11 @@ _Kaçınılacak:_ "abone" (ücretli abonelik izlenimi verir), "tekil ziyaretçi"
 ## Sessiz Yayın
 Yayının canlıda olduğu ama tanıtılmadığı açılış dönemi: yalnız Servis İçeriği ve ilçe haberiyle çalışır, reklam ve duyuru yapılmaz.
 _Kaçınılacak:_ "beta", "test yayını" (içerik gerçektir ve Yayın İlkeleri'ne tabidir).
+
+## Açılış Sürümü
+Sessiz Yayın'ı başlatan kapsam: okura ve editöre ilk gün açık olan her şey. Belirlenen kapı şartları sağlanmadan Sessiz Yayın başlamaz.
+_Kaçınılacak:_ "beta", "MVP" (MVP iki sürümü birlikte anlatır).
+
+## Tanıtım Sürümü
+Sessiz Yayın sürerken tamamlanan ve tanıtım başlamadan önce bitmesi gereken kapsam. Bitmezse tanıtım ertelenir; kapsam kısılmaz.
+_Kaçınılacak:_ "2. faz", "güncelleme".
