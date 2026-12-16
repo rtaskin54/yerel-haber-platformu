@@ -97,3 +97,7 @@ _Kaçınılacak:_ "kaynak" tek başına doğrulama anlamında.
 ## Teyit
 Bir İhbar'ın ya da taslaktaki bilginin doğrulanma yolu: resmî kurum teyidi ya da iki bağımsız teyit (editörün kendi gözlemi bir teyittir).
 _Kaçınılacak:_ "iki bağımsız kaynak" (kaynak Resmî Kaynak demektir).
+
+## Servis Sponsorluğu
+Bir işletmenin bir Servis İçeriği kutusuna (ör. göl seviyesi, deprem) adını ve logosunu "… katkılarıyla" etiketiyle koyması. İçeriği etkilemez; siyaset, belediye ve spor kulübü içeriğine uygulanmaz, ilgili sektörden sponsor alınmaz (eczane sayfasına eczane).
+_Kaçınılacak:_ "sponsorlu haber", "advertorial" (pilotta yoktur).
