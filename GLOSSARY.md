@@ -73,3 +73,11 @@ _Kaçınılacak:_ "okur muhabiri", "kaynak" (kaynak doğrulamada kullanılan tey
 ## Gönüllü Muhabir
 Kendi ilçesi için Haber Taslağı yazan, ücret almayan, yayın yetkisi olmayan okur. Yazdığı her taslak Editör Onayı'ndan geçer; imzada adı, ilçesi ve onaylayan editör yazar.
 _Kaçınılacak:_ "okur muhabiri" (İhbarcı ile karışır), "yurttaş gazeteci" (yasal statü izlenimi verir).
+
+## Geri Dönen Okur
+Yayına kendi isteğiyle tekrar gelen okur: WhatsApp Kanalı takipçisi, bildirim abonesi, yayını Google'da tercih eden ya da doğrudan adresle gelen. Pilotun ilk 6 ayındaki ana trafik ölçütüdür.
+_Kaçınılacak:_ "abone" (ücretli abonelik izlenimi verir), "tekil ziyaretçi" (ilk kez gelen okuru da sayar).
+
+## Sessiz Yayın
+Yayının canlıda olduğu ama tanıtılmadığı açılış dönemi: yalnız Servis İçeriği ve ilçe haberiyle çalışır, reklam ve duyuru yapılmaz.
+_Kaçınılacak:_ "beta", "test yayını" (içerik gerçektir ve Yayın İlkeleri'ne tabidir).
