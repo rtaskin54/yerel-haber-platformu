@@ -128,7 +128,7 @@ const PUBLISHED_TODAY = {Adapazarı:5,Akyazı:3,Arifiye:2,Erenler:2,Ferizli:2,Ge
 // ---------- DURUM ----------
 const VARIANTS = [{k:"A",n:"İlçe Önce"},{k:"B",n:"Canlı Pano"},{k:"C",n:"Kayıt Defteri"}];
 const qs = new URLSearchParams(location.search);
-let variant = VARIANTS.find(v=>v.k===qs.get("variant"))?.k || "A";
+let variant = VARIANTS.find(v=>v.k===qs.get("variant"))?.k || "C";
 let myIlce = localStorage.getItem("proto-ilce") || null; // yalnız demo hissi için; silinebilir
 const route = () => (location.hash.slice(1) || "/");
 const go = h => { location.hash = h; };
@@ -201,17 +201,16 @@ function homeB(){
 }
 // ---------- VARYANT C: KAYIT DEFTERİ ----------
 function homeC(){
-  const lead = NEWS[0];
-  const sec = (baslik, vaat, inner, notu) => `<section style="border-top:3px solid var(--ink);padding-top:10px;margin-top:22px">
+  const sec =(baslik, vaat, inner, notu) => `<section style="border-top:3px solid var(--ink);padding-top:10px;margin-top:22px">
      <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:24px;margin:0">${baslik}</h2><span class="meta serif" style="font-style:italic">${vaat}</span></div>${notu?fark(notu):""}${inner}</section>`;
   return header("#/") + `<main class="wrap" style="padding-top:16px;max-width:980px">
    <div class="meta serif" style="text-align:center;border-bottom:1px solid var(--ink);padding-bottom:6px">16 Aralık 2026, Çarşamba · Sakarya · Bugün yayımlanan: 14 haber, 16 ilçenin 15'inden</div>
    <div class="grid cols2" style="grid-template-columns:2fr 1fr;margin-top:14px">
-     <article><span class="tag">${lead.ilce}</span><h1 style="font-size:34px;margin-top:6px"><a href="#/haber/${lead.id}">${lead.t}</a></h1><p class="serif" style="font-size:17px">${lead.s}</p><div class="meta">${imza(lead)}</div></article>
+     <div>${mansetHTML()}${fark("Manşet: son 10 haber görsel + başlıkla döner (5 sn) ya da 1–10 numaralarıyla seçilir. Görsel kurum bülteni fotoğrafı; yoksa ilçe kapak şablonu. Editör onayladığı haber manşetin 1 numarasına düşer.")}</div>
      <aside class="card" style="background:#fff"><b>Bu yayın ne yapmaz</b><ul style="padding-left:18px;margin:6px 0;font-size:14px"><li>Ulusal haber ve magazin yok</li><li>Köşe yazısı, yorum yok</li><li>Sayfada en fazla 3 reklam; açılır pencere yok</li><li>Editör onaylamadan haber yayımlanmaz</li></ul><a class="meta" href="#/">Yayın İlkeleri →</a>
        ${fark("'Hızlı ve sade' vaadi okura açıkça yazılı: rakiplerde yoğun reklam ve kopya bülten yaygın.")}</aside>
    </div>
-   ${sec("İlçe","16 ilçe, her hafta, ilk elden",`<div class="grid cols3" style="grid-template-columns:repeat(4,1fr)">${NEWS.filter(n=>n.sutun==="İlçe").slice(1,9).map(n=>`<div><span class="tag">${n.ilce}</span><div class="serif" style="font-size:16px;margin-top:4px">${newsLink(n)}</div><div class="meta">${n.z}</div></div>`).join("")}</div>
+   ${sec("İlçe","16 ilçe, her hafta, ilk elden",`<div class="grid cols3" style="grid-template-columns:repeat(4,1fr)">${NEWS.filter(n=>n.sutun==="İlçe").slice(0,8).map(n=>`<div><span class="tag">${n.ilce}</span><div class="serif" style="font-size:16px;margin-top:4px">${newsLink(n)}</div><div class="meta">${n.z}</div></div>`).join("")}</div>
       <div class="meta" style="margin-top:8px">${ILCELER.map(i=>`<a href="#/ilce/${slug(i)}">${i}</a>`).join(" · ")}</div>`,"Başlık Sütun: ilçe şeridi ana sayfanın omurgası; 16 ilçe adı her zaman görünür.")}
    ${sec("Servis","Günlük hayat için, her 5 dakikada bir",servisMini(true),"Servis haber değil: otomatik, editörsüz, resmî veriden.")}
    ${sec("Siyaset Kaydı","Yorum değil, kayıt",siyasetTable(2),"Her karar kaynak PDF'ine bağlı; her parti aynı formatta. Prestij buradan gelir.")}
@@ -219,6 +218,30 @@ function homeC(){
    <div style="margin-top:22px">${ad(1,3)}</div>
   </main>` + footer();
 }
+// ---------- MANŞET (C): son 10 haber, görsel + yazı ----------
+let mansetIdx = 0;
+const hue = s => [...s].reduce((a,c)=>a+c.charCodeAt(0),0) % 360;
+const kapak = (n,h) => `<div style="height:${h}px;border-radius:6px;background:linear-gradient(135deg,hsl(${hue(n.ilce)},45%,28%),hsl(${(hue(n.ilce)+40)%360},50%,45%));position:relative;overflow:hidden">
+   <div style="position:absolute;right:-10px;top:-18px;font-size:${Math.round(h/2.2)}px;font-weight:900;color:rgba(255,255,255,.08);font-family:system-ui">${n.ilce.toLocaleUpperCase("tr")}</div></div>`;
+function mansetHTML(){
+  const ten = NEWS.slice(0,10); if (mansetIdx >= ten.length) mansetIdx = 0;
+  const n = ten[mansetIdx];
+  return `<div id="manset"><a href="#/haber/${n.id}" style="display:block;position:relative;text-decoration:none">
+     ${kapak(n,340)}
+     <div style="position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;border-radius:0 0 6px 6px">
+       ${tagFor(n)} <span style="font-size:12px;opacity:.85">${n.z}</span>
+       <h1 style="font-size:30px;margin:6px 0 4px;color:#fff">${n.t}</h1>
+       <div class="serif" style="font-size:15px;opacity:.9">${n.s}</div></div></a>
+   <div class="meta" style="margin-top:4px">${imza(n)}</div>
+   <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px">
+     ${ten.map((x,i)=>`<button onmouseenter="mansetGo(${i})" onclick="go('/haber/${x.id}')" title="${x.t.replace(/"/g,"&quot;")}" style="border:0;padding:0;cursor:pointer;background:none;text-align:left">
+        <div style="height:4px;border-radius:2px;background:${i===mansetIdx?"var(--brand)":"#cfd6d9"}"></div>
+        <div style="font:700 13px system-ui;margin-top:3px;color:${i===mansetIdx?"var(--brand)":"var(--mute)"}">${i+1}</div></button>`).join("")}
+   </div></div>`;
+}
+window.mansetGo = i => { mansetIdx = i; const el = document.getElementById("manset"); if (el) el.outerHTML = mansetHTML(); };
+setInterval(()=>{ if (document.getElementById("manset") && !document.querySelector("#manset:hover")) mansetGo((mansetIdx+1)%Math.min(10,NEWS.length)); }, 5000);
+window.go = go;
 // ---------- MİNİ KUTULAR ----------
 function servisMini(wide){
   return `<div class="card"><div class="row" style="justify-content:space-between"><b>Servis</b><a class="meta" href="#/servis">tümü →</a></div>
